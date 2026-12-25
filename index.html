@@ -84,12 +84,13 @@ b{display:block}
 .box{background:var(--card);color:var(--ink);padding:22px;border-radius:20px;text-align:center;font-size:20px;font-weight:700;width:100%;max-width:340px}
 .box button{margin:14px 6px 0;padding:10px 20px;border-radius:30px;border:0;background:#e4572e;color:#fff;font-size:17px}
 .box #no{background:#777}
-.nm{width:110px;padding:6px 8px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700}
+.cr2 .nm{width:190px;padding:6px 8px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700}
+.cr2 b{min-width:0!important}.cr2 .br{flex-basis:100%;height:0}
 </style>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#e4572e"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="icon-192.png"></head>
 <body>
 <h1>🐍 سلم وثعبان 🪜 <button id="snd" style="font-size:18px;border:0;background:none">🔊</button> <button id="info" class="ib hide" aria-label="شرح">ℹ️</button> <button id="x" class="ib" aria-label="خروج">✖️</button></h1>
-<div id="start" style="text-align:center;width:100%;display:flex;flex-direction:column;align-items:center"><h3>🗺️ اختار الرقعة</h3><div id="themes"></div><h3>👥 شكل اللعب</h3><div id="modes"></div><div class="legend"><div class="lg" style="background:var(--bomb)">💣 <b>لغم</b> — اللي بينزل عليه بيوقف دور واحد</div><div class="lg" style="background:var(--gift)">🎁 <b>جائزة</b> — بترمي الزهر مرة تانية</div><div class="lg" style="background:var(--rock)">🚀 <b>صاروخ</b> — بيتقدم 4 مربعات</div><div class="lg" style="background:var(--c1)">🏁 أول واحد مجموعه يوصل 100 أو أكتر بيفوز</div></div><h3>🎨 اختار لونك</h3><div id="cols"></div><button id="go">ابدأ اللعب ▶</button></div>
+<div id="start" style="text-align:center;width:100%;display:flex;flex-direction:column;align-items:center"><h3>🗺️ اختار الرقعة</h3><div id="themes"></div><h3>👥 شكل اللعب</h3><div id="modes"></div><h3>✍️ الاسم واللون</h3><div id="cols"></div><button id="go">ابدأ اللعب ▶</button><div class="legend"><div class="lg" style="background:var(--bomb)">💣 <b>لغم</b> — اللي بينزل عليه بيوقف دور واحد</div><div class="lg" style="background:var(--gift)">🎁 <b>جائزة</b> — بترمي الزهر مرة تانية</div><div class="lg" style="background:var(--rock)">🚀 <b>صاروخ</b> — بيتقدم 4 مربعات</div><div class="lg" style="background:var(--c1)">🏁 أول واحد مجموعه يوصل 100 أو أكتر بيفوز</div></div></div>
 <div id="game" class="hide" style="width:100%;display:flex;flex-direction:column;align-items:center">
 <div id="players"></div>
 <div id="turn"></div>
@@ -218,7 +219,7 @@ const nameOf=i=>(setup.names[i]||'').trim()||'لاعب '+(i+1);
 function renderSetup(){const n=setup.n;paint(THEMES[setup.theme]);
  $('#themes').innerHTML=THEMES.map((t,i)=>`<div class="th ${i==setup.theme?'on':''}" data-i="${i}" style="background:linear-gradient(135deg,${t.c1} 0 34%,${t.c2} 34% 62%,${t.bomb} 62% 81%,${t.gift} 81%)">${t.n}</div>`).join('');
  $('#modes').innerHTML=[['cpu','🤖 ضد الكمبيوتر'],[2,'2 لاعبين'],[3,'3 لاعبين'],[4,'4 لاعبين']].map(([k,l])=>`<button class="mb ${(k=='cpu'?setup.cpu:(!setup.cpu&&setup.n==k))?'on':''}" data-k="${k}">${l}</button>`).join('');
- $('#cols').innerHTML=Array.from({length:n},(_,i)=>`<div class="cr2">${setup.cpu&&i?'<b>🤖 الكمبيوتر</b>':`<input class="nm" data-n="${i}" maxlength="12" placeholder="لاعب ${i+1}" value="${esc(setup.names[i])}">`}${PAL.map(c=>`<i class="sw ${setup.cols[i]==c?'on':''}" data-p="${i}" data-c="${c}" style="background:${c}"></i>`).join('')}</div>`).join('')}
+ $('#cols').innerHTML=Array.from({length:n},(_,i)=>`<div class="cr2">${setup.cpu&&i?'<b>🤖 الكمبيوتر</b>':`<b>لاعب ${i+1}</b><input class="nm" data-n="${i}" maxlength="12" placeholder="✏️ اكتب الاسم هنا" value="${esc(setup.names[i])}">`}<span class="br"></span>${PAL.map(c=>`<i class="sw ${setup.cols[i]==c?'on':''}" data-p="${i}" data-c="${c}" style="background:${c}"></i>`).join('')}</div>`).join('')}
 $('#start').addEventListener('click',e=>{const t=e.target.closest('[data-i],[data-k],[data-c],#go');if(!t)return;au();
  if(t.id=='go')return begin(setup.n,setup.cpu);
  if(t.dataset.i!=null)setup.theme=+t.dataset.i;

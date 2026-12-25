@@ -86,6 +86,35 @@ b{display:block}
 .box #no{background:#777}
 .cr2 .nm{width:190px;padding:6px 8px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700}
 .cr2 b{min-width:0!important}.cr2 .br{flex-basis:100%;height:0}
+html,body{overflow-x:hidden}
+#game{overflow-x:clip}
+/* small polished cup + gentle shake */
+#bigcup{font-size:18px}
+.tcb{background:linear-gradient(90deg,#0009,#0000 30%,#fff5 38%,#0000 50%,#000a),linear-gradient(#0000 3.1em,#ffd778 3.1em 3.4em,#b8862f 3.4em 3.65em,#0000 3.65em),linear-gradient(160deg,#c4713a,#8a3f1d 55%,#4f200d);box-shadow:inset 0 -1em 1.4em #0007}
+.tcr,.tcl{border-color:#f0c260}
+.md.jig{animation:jig .3s}
+@keyframes jig{35%{transform:translate(-.15em,-.6em)}70%{transform:translate(.1em,-.2em)}}
+#bigcup .tc.shk,#side.shk .tc{animation:shk .3s ease-in-out infinite}
+@keyframes shk{25%{transform:rotate(-6deg) translateX(-.2em)}75%{transform:rotate(6deg) translateX(.2em)}}
+/* small 3D dice spinning inside the cup */
+.md{background:none;box-shadow:none;padding:0;display:block;width:2.5em;height:2.5em;perspective:12em}
+.mc{position:relative;width:100%;height:100%;transform-style:preserve-3d;transform:rotateX(-25deg) rotateY(35deg)}
+.mc>div{position:absolute;inset:0;border-radius:.45em;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:.3em;box-shadow:inset 0 0 .5em #0006}
+.mc b{border-radius:50%;margin:8%}.mc b.p{background:#fff}
+.tc.shk .mc{animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotateX(335deg) rotateY(395deg)}}
+/* classic white glossy dice */
+.mc>div,.die .f{background:linear-gradient(135deg,#fff 35%,#e9e9ee 70%,#b9bac4)}
+.mc b.p,.die .f b.p{background:radial-gradient(circle at 35% 30%,#555,#000 70%)!important}
+.die .f{box-shadow:inset 0 0 8px #0003;border:1px solid #777!important}
+.mc>div{box-shadow:inset 0 0 .5em #0004;border:1px solid #777}
+.die{filter:none}
+
+/* slow motion for doubles */
+#dice.slow .die{transition:left 3s cubic-bezier(.16,.84,.28,1),top 3s cubic-bezier(.16,.84,.28,1),transform 3s cubic-bezier(.16,.84,.28,1)}
+#dice.slow .cube{transition:transform 3.4s cubic-bezier(.14,.8,.22,1)}
+#dice.slow .air.fly{animation-duration:3.1s;animation-timing-function:cubic-bezier(.25,.65,.35,1)}
+#dice.slow .die .f{border-color:#d9a441!important;box-shadow:inset 0 0 8px #0003,0 0 14px 2px rgba(255,209,102,.75),0 0 28px rgba(228,87,46,.35)}
 </style>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#e4572e"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="icon-192.png"></head>
 <body>
@@ -134,7 +163,8 @@ const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 const FT={1:'',6:'rotateY(180deg)',2:'rotateY(90deg)',5:'rotateY(-90deg)',3:'rotateX(90deg)',4:'rotateX(-90deg)'};
 const T={1:[0,0],2:[0,-90],3:[-90,0],4:[90,0],5:[0,90],6:[0,180]};
 const fh=n=>Array.from({length:9},(_,i)=>`<b class="${PIPS[n].includes(i)?'p':''}"></b>`).join('');
-const cupHTML=w=>`<div class="tc"><div class="tcb"></div><div class="tcr"></div>${w?`<div class="mds"><div class="md" id="m1">${fh(5)}</div><div class="md" id="m2">${fh(3)}</div></div>`:''}<div class="tcl"></div></div>`;
+const mc=n=>`<div class="mc">${[n,7-n,n%6+1,6-n%6,(n+1)%6+1,6-(n+1)%6].map((v,i)=>`<div style="transform:${['rotateY(0deg)','rotateY(180deg)','rotateY(90deg)','rotateY(-90deg)','rotateX(90deg)','rotateX(-90deg)'][i]} translateZ(1.25em)">${fh(v)}</div>`).join('')}</div>`;
+const cupHTML=w=>`<div class="tc"><div class="tcb"></div><div class="tcr"></div>${w?`<div class="mds"><div class="md" id="m1">${mc(5)}</div><div class="md" id="m2">${mc(3)}</div></div>`:''}<div class="tcl"></div></div>`;
 $('#side').innerHTML=cupHTML(0);$('#bigcup').innerHTML=cupHTML(1);
 document.querySelectorAll('.cube').forEach(cb=>cb.innerHTML=[1,2,3,4,5,6].map(n=>`<div class="f" style="transform:${FT[n]} translateZ(calc(var(--s)/2))">${fh(n)}</div>`).join(''));
 // sound
@@ -162,15 +192,15 @@ $('#snd').onclick=()=>{mute=!mute;$('#snd').textContent=mute?'🔇':'🔊'};
 const READY=90;let gotMotion=false,noMotion=false,energy=0,cupOpen=false,throwing=false,lm=null,lastR=0,motionOn=false,pd=null;
 async function enableMotion(){if(motionOn)return;try{if(typeof DeviceMotionEvent!=='undefined'&&DeviceMotionEvent.requestPermission){if(await DeviceMotionEvent.requestPermission()!=='granted')return}addEventListener('devicemotion',onMotion);motionOn=true}catch(e){}}
 function meter(){$('#mf').style.width=Math.min(100,energy/READY*100)+'%';$('#bh').textContent=noMotion?(energy>=READY?'🔥 هلأ فلّت الكأس!':'⚠️ الموبايل ما عم يبعت حركة هون — اسحب الكأس بإصبعك وهزها، وبعدين فلّتها'):energy>=READY?'🔥 هلأ نتر الموبايل نترة صغيرة لتفلت الزهر! (أو فلّت الكأس)':'هز موبايلك... الزهر عم يخشخش (أو اسحب الكأس بإصبعك)'}
-function jig(){['#m1','#m2'].forEach(id=>{const m=$(id);m.innerHTML=fh(1+Math.floor(Math.random()*6));m.classList.remove('jig');void m.offsetWidth;m.classList.add('jig')})}
-function rattle(d){energy+=d;const t=performance.now();if(t-lastR>90){lastR=t;play('rattle');jig()}meter()}
+function jig(){['#m1','#m2'].forEach(id=>{const m=$(id);m.classList.remove('jig');void m.offsetWidth;m.classList.add('jig')})}
+function rattle(d){energy+=d;const t=performance.now();if(t-lastR>90){lastR=t;play('rattle');jig()}const c=$('#bigcup .tc');c.classList.add('shk');clearTimeout(rattle.t);rattle.t=setTimeout(()=>c.classList.remove('shk'),350);meter()}
 function onMotion(e){gotMotion=true;if(!cupOpen||throwing)return;const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;
  let d=0;if(lm){d=Math.abs(a.x-lm.x)+Math.abs(a.y-lm.y)+Math.abs(a.z-lm.z);if(d>7)rattle(d);if((energy>=READY&&d>24)||energy>=320){lm=null;return throwDice()}}
- lm={x:a.x,y:a.y,z:a.z};const k=Math.min(d,40);$('#bigcup').style.transform=`rotate(${Math.max(-20,Math.min(20,-a.x*2.5))}deg) translate(${rnd(-1,1)*k*.4}px,${rnd(-1,1)*k*.3}px)`}
+ lm={x:a.x,y:a.y,z:a.z};const k=Math.min(d,40);$('#bigcup').style.transform=`rotate(${Math.max(-12,Math.min(12,-a.x*1.5))}deg) translate(${rnd(-1,1)*k*.4}px,${rnd(-1,1)*k*.3}px)`}
 function openCup(){if(busy||cupOpen)return;cupOpen=true;energy=0;lm=null;gotMotion=false;noMotion=false;setTimeout(()=>{if(cupOpen&&!gotMotion&&!throwing){noMotion=true;meter()}},1600);meter();$('#big').classList.remove('hide');const b=$('#bigcup');b.className='';b.style.transform='';jig();enableMotion()}
 const bc=$('#bigcup');
 bc.addEventListener('pointerdown',e=>{if(throwing)return;au();pd={x:e.clientX,y:e.clientY};bc.setPointerCapture(e.pointerId)});
-bc.addEventListener('pointermove',e=>{if(!pd||throwing)return;const dx=e.clientX-pd.x,dy=e.clientY-pd.y;pd={x:e.clientX,y:e.clientY};const m=Math.abs(dx)+Math.abs(dy);if(m>4)rattle(m*.6);bc.style.transform=`rotate(${Math.max(-20,Math.min(20,dx*3))}deg)`});
+bc.addEventListener('pointermove',e=>{if(!pd||throwing)return;const dx=e.clientX-pd.x,dy=e.clientY-pd.y;pd={x:e.clientX,y:e.clientY};const m=Math.abs(dx)+Math.abs(dy);if(m>4)rattle(m*.6);bc.style.transform=`rotate(${Math.max(-12,Math.min(12,dx*2))}deg)`});
 const pup=()=>{if(!pd)return;pd=null;bc.style.transform='';if(energy>=READY&&!throwing)throwDice()};
 bc.addEventListener('pointerup',pup);bc.addEventListener('pointercancel',pup);
 $('#side').onclick=openCup;
@@ -178,14 +208,17 @@ $('#back').onclick=()=>{if(throwing)return;cupOpen=false;$('#big').classList.add
 async function throwDice(){if(throwing)return;throwing=true;busy=true;$('#side').classList.add('dis');play('toss');bc.className='pour';await sl(450);$('#big').classList.add('hide');cupOpen=false;throwing=false;
  const a=1+Math.floor(Math.random()*6),b=1+Math.floor(Math.random()*6);await land(a,b);await go(a,b)}
 const sp=[[0,0],[0,0]];
-async function cpuRoll(){say('🤖 الكمبيوتر عم يهز الكأس...');await sl(500);for(let i=0;i<6;i++){play('rattle');await sl(170)}play('toss');const a=1+Math.floor(Math.random()*6),b=1+Math.floor(Math.random()*6);await land(a,b);await go(a,b)}
+async function cpuRoll(){say('🤖 الكمبيوتر عم يهز الكأس...');await sl(500);$('#side').classList.add('shk');for(let i=0;i<6;i++){play('rattle');await sl(170)}$('#side').classList.remove('shk');play('toss');const a=1+Math.floor(Math.random()*6),b=1+Math.floor(Math.random()*6);await land(a,b);await go(a,b)}
 async function land(a,b){const w=$('.wrap').clientWidth,dl=$('#dice');dl.style.setProperty('--s',w*.11+'px');dl.style.opacity=1;
+ const dbl=a==b;dl.classList.toggle('slow',dbl);
+ if(dbl)dl.style.setProperty('--s',w*.14+'px');
  [a,b].forEach((v,i)=>{const d=$('#d'+(i+1)),air=d.firstElementChild,cb=air.firstElementChild;
   d.style.transition='none';d.style.left='50%';d.style.top='118%';d.style.transform='rotate(0deg)';void d.offsetWidth;d.style.transition='';
   d.style.left=(i?rnd(54,66):rnd(30,42))+'%';d.style.top=(i?rnd(48,60):rnd(38,50))+'%';d.style.transform=`rotate(${rnd(-35,35)}deg)`;
   air.classList.remove('fly');void air.offsetWidth;air.classList.add('fly');
-  sp[i][0]+=720;sp[i][1]+=1080+i*360;cb.style.transform=`rotateX(${sp[i][0]+T[v][0]}deg) rotateY(${sp[i][1]+T[v][1]}deg)`});
- await sl(650);play('land');await sl(1000)}
+  sp[i][0]+=dbl?1080:720;sp[i][1]+=(dbl?1440:1080)+i*360;cb.style.transform=`rotateX(${sp[i][0]+T[v][0]}deg) rotateY(${sp[i][1]+T[v][1]}deg)`});
+ if(!dbl){await sl(650);play('land');await sl(1000);return}
+ await sl(2600);play('land');await sl(1400)}
 // game
 let pl=[],cur=0,busy=false,tk=[];
 function say(t){$('#msg').textContent=t}

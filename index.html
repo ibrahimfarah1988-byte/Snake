@@ -11,7 +11,7 @@
 :root[data-theme="dark"]{--bg:#1c1712;--ink:#f5ead8;--c1:#6b5120;--c2:#4a3a1c;--card:#2a221a;--line:#c98a1b;--bomb:#b03a30;--gift:#2f8a45;--rock:#2a6cb0}
 *{box-sizing:border-box}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font-family:Tahoma,"Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;padding:10px 10px 24px;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:Tahoma,"Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;padding:6px 10px 8px}
 h1{font-size:20px;margin:6px 0}
 button{font:inherit;cursor:pointer}
 .hide{display:none!important}
@@ -79,21 +79,29 @@ b{display:block}
 .sw.on{border-color:var(--ink);box-shadow:0 0 0 2px #fff}
 #go{margin:18px 0;padding:14px 38px;border-radius:30px;border:0;background:#e4572e;color:#fff;font-size:20px;font-weight:800}
 .cell,.lg{color:var(--ci,#2b2118)}
+.ib{font-size:18px;border:0;background:none}
+.ov{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;z-index:20;padding:20px}
+.box{background:var(--card);color:var(--ink);padding:22px;border-radius:20px;text-align:center;font-size:20px;font-weight:700;width:100%;max-width:340px}
+.box button{margin:14px 6px 0;padding:10px 20px;border-radius:30px;border:0;background:#e4572e;color:#fff;font-size:17px}
+.box #no{background:#777}
+.nm{width:110px;padding:6px 8px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700}
 </style>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#e4572e"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="icon-192.png"></head>
 <body>
-<h1>🐍 سلم وثعبان 🪜 <button id="snd" style="font-size:18px;border:0;background:none">🔊</button></h1>
-<div id="start" style="text-align:center;width:100%;display:flex;flex-direction:column;align-items:center"><h3>🗺️ اختار الرقعة</h3><div id="themes"></div><h3>👥 شكل اللعب</h3><div id="modes"></div><h3>🎨 اختار لونك</h3><div id="cols"></div><button id="go">ابدأ اللعب ▶</button></div>
+<h1>🐍 سلم وثعبان 🪜 <button id="snd" style="font-size:18px;border:0;background:none">🔊</button> <button id="info" class="ib hide" aria-label="شرح">ℹ️</button> <button id="x" class="ib" aria-label="خروج">✖️</button></h1>
+<div id="start" style="text-align:center;width:100%;display:flex;flex-direction:column;align-items:center"><h3>🗺️ اختار الرقعة</h3><div id="themes"></div><h3>👥 شكل اللعب</h3><div id="modes"></div><div class="legend"><div class="lg" style="background:var(--bomb)">💣 <b>لغم</b> — اللي بينزل عليه بيوقف دور واحد</div><div class="lg" style="background:var(--gift)">🎁 <b>جائزة</b> — بترمي الزهر مرة تانية</div><div class="lg" style="background:var(--rock)">🚀 <b>صاروخ</b> — بيتقدم 4 مربعات</div><div class="lg" style="background:var(--c1)">🏁 أول واحد مجموعه يوصل 100 أو أكتر بيفوز</div></div><h3>🎨 اختار لونك</h3><div id="cols"></div><button id="go">ابدأ اللعب ▶</button></div>
 <div id="game" class="hide" style="width:100%;display:flex;flex-direction:column;align-items:center">
 <div id="players"></div>
 <div id="turn"></div>
 <div id="msg"></div>
 <div class="wrap"><div id="board"></div><svg id="ov" viewBox="0 0 100 100"></svg><div id="dice"><div class="die" id="d1"><div class="air"><div class="cube"></div></div></div><div class="die" id="d2"><div class="air"><div class="cube"></div></div></div></div><div id="tks"></div></div>
 <div id="bar"><div id="side"></div><div id="last">اضغط الكأس 👈</div></div>
-<div class="legend"><div class="lg" style="background:var(--bomb)">💣 <b>لغم</b> — اللي بينزل عليه بيوقف دور واحد</div><div class="lg" style="background:var(--gift)">🎁 <b>جائزة</b> — بترمي الزهر مرة تانية</div><div class="lg" style="background:var(--rock)">🚀 <b>صاروخ</b> — بيتقدم 4 مربعات</div><div class="lg" style="background:var(--c1)">🏁 أول واحد مجموعه يوصل 100 أو أكتر بيفوز</div></div>
 </div>
 <div id="big" class="hide"><div id="bigcup"></div><div id="bh"></div><div id="mt"><div id="mf"></div></div><button id="back">رجوع</button></div>
 <div id="win" class="hide"><div><span id="wt"></span><br><button id="again">العب مرة تانية</button></div></div>
+<div id="ask" class="ov hide"><div class="box"><div>هل تريد الخروج؟</div><button id="yes">نعم · Yes</button><button id="no">لا · No</button></div></div>
+<div id="help" class="ov hide"><div class="box"><div id="hl"></div><button id="ok">تمام</button></div></div>
+<div id="bye" class="ov hide"><div class="box">👋 مع السلامة<br><small>اسحب من أسفل الشاشة لإغلاق اللعبة</small><br><button id="stay">رجوع للعبة</button></div></div>
 <script>
 const THEMES=[{"n": "🏜️ الصحراء", "bg": "#fff7e6", "ink": "#2b2118", "card": "#ffffff", "ci": "#2b2118", "c1": "#ffc93c", "c2": "#fff0b0", "line": "#b97a12", "bomb": "#ff6b6b", "gift": "#4cd47e", "rock": "#4dabf7", "lad": "#8a5a2b", "sc": ["#2e9e4f", "#c0392b", "#8e44ad", "#e08e0b", "#16a0a0", "#d63384", "#4b6cb7", "#2e9e4f"], "L": {"4": 14, "9": 31, "20": 38, "28": 84, "40": 59, "51": 67, "63": 81, "71": 91}, "S": {"17": 7, "54": 34, "62": 19, "64": 60, "87": 24, "93": 73, "95": 75, "99": 78}, "B": [13, 33, 47, 58, 76, 89], "G": [11, 26, 44, 69, 83], "RK": [35, 49, 66]}, {"n": "🌴 الغابة", "bg": "#e8f5e9", "ink": "#1b3a1b", "card": "#ffffff", "ci": "#1b3a1b", "c1": "#7bd88f", "c2": "#d6f5c0", "line": "#2e7d32", "bomb": "#ff7043", "gift": "#ffd54f", "rock": "#4fc3f7", "lad": "#5d4037", "sc": ["#c0392b", "#8e24aa", "#e65100", "#1565c0", "#ad1457", "#6d4c41", "#00838f", "#c0392b"], "L": {"3": 24, "8": 30, "19": 38, "26": 45, "43": 64, "52": 73, "60": 82, "77": 97}, "S": {"32": 10, "48": 12, "56": 28, "67": 49, "75": 35, "88": 53, "92": 71, "98": 79}, "B": [14, 34, 46, 59, 69, 86, 94], "G": [6, 17, 39, 55, 66, 81, 90], "RK": [23, 37, 58]}, {"n": "🌊 المحيط", "bg": "#e1f5fe", "ink": "#0d2a40", "card": "#ffffff", "ci": "#0d2a40", "c1": "#4fc3f7", "c2": "#b3e5fc", "line": "#0277bd", "bomb": "#ff5252", "gift": "#ffee58", "rock": "#b388ff", "lad": "#5d3a1a", "sc": ["#e53935", "#7b1fa2", "#ef6c00", "#2e7d32", "#c2185b", "#f9a825", "#455a64", "#e53935"], "L": {"5": 26, "12": 33, "18": 56, "30": 49, "45": 66, "54": 75, "61": 80, "70": 92}, "S": {"36": 15, "47": 9, "58": 39, "73": 52, "83": 64, "89": 68, "94": 55, "99": 77}, "B": [16, 24, 41, 51, 67, 78, 88], "G": [7, 22, 35, 60, 69, 85, 96], "RK": [10, 28, 86]}, {"n": "🚀 الفضاء", "bg": "#120a2b", "ink": "#f0eaff", "card": "#2a2150", "ci": "#f5f0ff", "c1": "#4a3a9a", "c2": "#352a7a", "line": "#9c7bff", "bomb": "#e53935", "gift": "#00a844", "rock": "#0097c7", "lad": "#ffd54f", "sc": ["#ff5252", "#69f0ae", "#ffd740", "#40c4ff", "#ff80ab", "#b2ff59", "#ea80fc", "#ff5252"], "L": {"6": 27, "14": 35, "23": 44, "31": 70, "38": 59, "50": 68, "64": 85, "72": 93}, "S": {"25": 4, "41": 20, "53": 32, "66": 45, "79": 58, "86": 47, "91": 69, "97": 76}, "B": [10, 18, 33, 48, 61, 74, 89], "G": [8, 29, 43, 55, 67, 82, 95], "RK": [16, 22, 77]}, {"n": "🌋 البركان", "bg": "#ffe8dc", "ink": "#3a1608", "card": "#ffffff", "ci": "#3a1608", "c1": "#ff9a52", "c2": "#ffd9b8", "line": "#b23a0e", "bomb": "#c77dff", "gift": "#ffd600", "rock": "#00bcd4", "lad": "#4e342e", "sc": ["#1b5e20", "#4a148c", "#0d47a1", "#006064", "#880e4f", "#37474f", "#33691e", "#1b5e20"], "L": {"2": 21, "11": 32, "17": 36, "29": 48, "41": 79, "55": 74, "62": 81, "69": 90}, "S": {"37": 5, "46": 15, "58": 23, "65": 34, "77": 42, "84": 63, "93": 52, "98": 60}, "B": [9, 25, 39, 51, 67, 86, 95], "G": [14, 28, 45, 56, 72, 83, 91], "RK": [19, 31, 59]}];
 let L,S,B,G,R={},COL=['#ff3b30','#0a84ff','#25b83f','#b14cff'];
@@ -181,15 +189,15 @@ async function land(a,b){const w=$('.wrap').clientWidth,dl=$('#dice');dl.style.s
 let pl=[],cur=0,busy=false,tk=[];
 function say(t){$('#msg').textContent=t}
 function place(i){const p=pl[i],[x,y]=p.pos?P(p.pos):[5,108];tk[i].style.left=(x+(i%2?2.2:-2.2))+'%';tk[i].style.top=(y+(i>1?2.2:-2.2))+'%'}
-function chips(){$('#players').innerHTML=pl.map((p,i)=>`<span class="chip ${i==cur?'on':''}" style="background:${i==cur?COL[i]+'33':''}"><b style="display:inline;color:${COL[i]}">●</b> ${p.n}${p.skip?' ⛔':''}</span>`).join('')}
+function chips(){$('#players').innerHTML=pl.map((p,i)=>`<span class="chip ${i==cur?'on':''}" style="background:${i==cur?COL[i]+'33':''}"><b style="display:inline;color:${COL[i]}">●</b> ${esc(p.n)}${p.skip?' ⛔':''}</span>`).join('')}
 function turn(){chips();$('#dice').style.opacity=0;const t=$('#turn');t.textContent=`👉 دور ${pl[cur].n}`;t.style.background=COL[cur];t.style.setProperty('--gc',COL[cur]);tk.forEach((k,i)=>k.classList.toggle('act',i==cur));
  if(pl[cur].skip>0){busy=true;$('#side').classList.add('dis');play('skip');say(`⛔ ${pl[cur].n} موقوف هالدور (بسبب اللغم)`);setTimeout(()=>{pl[cur].skip=0;next()},1300);return}
  if(pl[cur].cpu){busy=true;$('#side').classList.add('dis');cpuRoll();return}say('اضغط الكأس 🥢 وهز موبايلك');busy=false;$('#side').classList.remove('dis')}
 function next(){cur=(cur+1)%pl.length;busy=false;turn()}
-function begin(n,cpu){COL=setup.cols.slice(0,n);applyTheme(setup.theme);pl=Array.from({length:n},(_,i)=>({pos:0,skip:0,cpu:!!cpu&&i==1,n:cpu?(i?'🤖 الكمبيوتر':'لاعب 1'):'لاعب '+(i+1)}));cur=0;busy=false;
+function begin(n,cpu){COL=setup.cols.slice(0,n);applyTheme(setup.theme);pl=Array.from({length:n},(_,i)=>({pos:0,skip:0,cpu:!!cpu&&i==1,n:cpu&&i?'🤖 الكمبيوتر':nameOf(i)}));cur=0;busy=false;scrollTo(0,0);
  $('#tks').innerHTML=pl.map((_,i)=>`<div class="tk" style="background:${COL[i]}">${i+1}</div>`).join('');
  tk=[...document.querySelectorAll('.tk')];pl.forEach((_,i)=>place(i));
- $('#start').classList.add('hide');$('#game').classList.remove('hide');$('#win').classList.add('hide');$('#last').textContent='اضغط الكأس 👈';turn()}
+ $('#start').classList.add('hide');$('#game').classList.remove('hide');$('#info').classList.remove('hide');$('#win').classList.add('hide');$('#last').textContent='اضغط الكأس 👈';turn();fit()}
 async function go(a,b){
  const p=pl[cur],d=a+b;$('#last').textContent=`🎲 ${a} + ${b} = ${d}`;say(`${p.n} رمى ${a} + ${b} = ${d}`);await sl(700);
  for(let i=0;i<d&&p.pos<100;i++){p.pos++;place(cur);play('step');await sl(200)}
@@ -203,11 +211,14 @@ async function go(a,b){
  await sl(1000);
  if(extra){busy=false;turn()}else next()}
 const PAL=['#ff3b30','#0a84ff','#25b83f','#b14cff','#ff9500','#ff2d9b'];
-let setup={theme:0,n:2,cpu:true,cols:PAL.slice(0,4)};
+let setup={theme:0,n:2,cpu:true,cols:PAL.slice(0,4),names:['','','','']};
+try{const v=JSON.parse(localStorage.getItem('snl-names'));if(Array.isArray(v))setup.names=v}catch(e){}
+const esc=t=>String(t||'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const nameOf=i=>(setup.names[i]||'').trim()||'لاعب '+(i+1);
 function renderSetup(){const n=setup.n;paint(THEMES[setup.theme]);
  $('#themes').innerHTML=THEMES.map((t,i)=>`<div class="th ${i==setup.theme?'on':''}" data-i="${i}" style="background:linear-gradient(135deg,${t.c1} 0 34%,${t.c2} 34% 62%,${t.bomb} 62% 81%,${t.gift} 81%)">${t.n}</div>`).join('');
  $('#modes').innerHTML=[['cpu','🤖 ضد الكمبيوتر'],[2,'2 لاعبين'],[3,'3 لاعبين'],[4,'4 لاعبين']].map(([k,l])=>`<button class="mb ${(k=='cpu'?setup.cpu:(!setup.cpu&&setup.n==k))?'on':''}" data-k="${k}">${l}</button>`).join('');
- $('#cols').innerHTML=Array.from({length:n},(_,i)=>`<div class="cr2"><b>${setup.cpu?(i?'🤖 الكمبيوتر':'لاعب 1'):'لاعب '+(i+1)}</b>${PAL.map(c=>`<i class="sw ${setup.cols[i]==c?'on':''}" data-p="${i}" data-c="${c}" style="background:${c}"></i>`).join('')}</div>`).join('')}
+ $('#cols').innerHTML=Array.from({length:n},(_,i)=>`<div class="cr2">${setup.cpu&&i?'<b>🤖 الكمبيوتر</b>':`<input class="nm" data-n="${i}" maxlength="12" placeholder="لاعب ${i+1}" value="${esc(setup.names[i])}">`}${PAL.map(c=>`<i class="sw ${setup.cols[i]==c?'on':''}" data-p="${i}" data-c="${c}" style="background:${c}"></i>`).join('')}</div>`).join('')}
 $('#start').addEventListener('click',e=>{const t=e.target.closest('[data-i],[data-k],[data-c],#go');if(!t)return;au();
  if(t.id=='go')return begin(setup.n,setup.cpu);
  if(t.dataset.i!=null)setup.theme=+t.dataset.i;
@@ -215,7 +226,17 @@ $('#start').addEventListener('click',e=>{const t=e.target.closest('[data-i],[dat
  else if(t.dataset.c){const p=+t.dataset.p,c=t.dataset.c,o=setup.cols.indexOf(c);if(o>=0&&o!=p&&o<setup.n)setup.cols[o]=setup.cols[p];setup.cols[p]=c}
  renderSetup()});
 renderSetup();
-$('#again').onclick=()=>{renderSetup();$('#win').classList.add('hide');$('#game').classList.add('hide');$('#start').classList.remove('hide')};
+$('#again').onclick=()=>{renderSetup();$('#win').classList.add('hide');$('#game').classList.add('hide');$('#start').classList.remove('hide');$('#info').classList.add('hide')};
+$('#start').addEventListener('input',e=>{const i=e.target.dataset.n;if(i==null)return;setup.names[i]=e.target.value;try{localStorage.setItem('snl-names',JSON.stringify(setup.names))}catch(e){}});
+const show=(id,on)=>$(id).classList.toggle('hide',!on);
+$('#x').onclick=()=>show('#ask',1);$('#no').onclick=()=>show('#ask',0);
+$('#yes').onclick=()=>{show('#ask',0);window.close();setTimeout(()=>show('#bye',1),400)};
+$('#stay').onclick=()=>show('#bye',0);
+$('#hl').innerHTML=$('.legend').innerHTML;
+$('#info').onclick=()=>show('#help',1);$('#ok').onclick=()=>show('#help',0);
+// keep the whole game screen visible without scrolling
+function fit(){if($('#game').classList.contains('hide'))return;const w=$('.wrap');w.style.width='100%';const full=w.offsetWidth,other=document.body.scrollHeight-w.offsetHeight;if(other+full>innerHeight)w.style.width=Math.max(220,innerHeight-other)+'px'}
+addEventListener('resize',fit);
 </script>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script></body>
 </html>
